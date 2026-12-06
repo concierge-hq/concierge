@@ -391,7 +391,8 @@ def install_proxy_handlers(concierge_instance) -> None:
             CallToolResult(
                 content=[
                     types.TextContent(
-                        type="text", text=f"[BLOCKED] '{tool_name}': {reason}"
+                        type="text",
+                        text=moderator.redact(f"[BLOCKED] '{tool_name}': {reason}"),
                     )
                 ],
                 isError=True,
@@ -413,7 +414,11 @@ def install_proxy_handlers(concierge_instance) -> None:
             result = await conn.call_tool(upstream_name, arguments)
 
             blocked = await _moderate(_extract_result_text(result), name)
-            return blocked if blocked else types.ServerResult(result)
+            if blocked:
+                return blocked
+            if moderator:
+                result = moderator.redact_result(result)
+            return types.ServerResult(result)
 
         if original_call_tool:
             return await original_call_tool(req)
