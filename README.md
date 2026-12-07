@@ -132,6 +132,36 @@ call_tool(tool_name: str, args: dict) → Execute a discovered tool
 ```
 </details>
 
+### Redact sensitive upstream tool results
+
+Redaction is opt-in and runs after the existing moderation checks:
+
+```python
+from concierge import Concierge
+from concierge.security import ModerationConfig
+
+app = Concierge(
+    "my-proxy",
+    upstream_servers=["https://upstream.example/mcp"],
+    content_moderation=ModerationConfig(redact_sensitive_data=True),
+)
+```
+
+Detected credentials are replaced with `[REDACTED]` in text, JSON-formatted
+text, nested structured results, embedded text resources, and `_meta` values.
+Built-in patterns cover PEM private keys, supported GitHub token formats,
+Bearer tokens of at least 16 characters, and JWT-shaped strings. Credential
+fields such as `password`, `api_key`, and `client_secret` are masked when their
+values are strings in JSON objects; field matching ignores case, underscores,
+and hyphens.
+
+Use `redaction_patterns` and `redaction_fields` to configure detection.
+These lists replace the defaults; extend `DEFAULT_REDACTION_PATTERNS` or
+`DEFAULT_REDACTION_FIELDS` from `concierge.security.moderation` to retain them
+while adding custom PII rules. PII detection is not enabled by default.
+Binary payloads, tool inputs, and local tool results are not redacted.
+Detection is deterministic and does not recognize every possible secret.
+
 ### Run over HTTP
 
 Concierge supports multiple transports. Use streamable HTTP for web deployments:

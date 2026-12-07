@@ -8,9 +8,9 @@ version = "0.8.0"
 description = "Deploy production grade MCP apps in seconds"
 requires-python = ">=3.10"
 dependencies = [
-    "mcp>=1.0.0",
+    "mcp>=1.0.0,<2",
     "httpx>=0.25.0",
-    "fastmcp>=2.0.0",
+    "fastmcp>=2.0.0,<3",
 ]
 
 [project.optional-dependencies]
